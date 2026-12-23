@@ -22,87 +22,235 @@
  {"@type":"Organization","@id":"https://withaccent.com/#org","name":"With Accent","alternateName":"WithAccent","url":"https://withaccent.com/","logo":"https://withaccent.com/apple-touch-icon.png","slogan":"Agentic AI, put to work"},
  {"@type":"WebSite","name":"With Accent","url":"https://withaccent.com/","publisher":{"@id":"https://withaccent.com/#org"}}]}
 </script>
-<link rel="preload" as="image" href="media/sting-start.jpg" media="(prefers-reduced-motion: no-preference)">
-<meta name="theme-color" content="#070d0d">
+<meta name="theme-color" content="#0a0d11">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  :root{--bg:#070d0d;--ink:#f4f6ff}
-  html,body{margin:0;height:100%;background:var(--bg);transition:background-color .25s linear}
-  html,body{overflow:hidden;overscroll-behavior:none}
-  body{display:grid;place-items:center}
-  video{width:100vw;height:100vh;height:100dvh;object-fit:contain;display:block}
-  /* portrait phones: enlarge so the logo fills the width (the sides are plain background) */
-  @media (max-aspect-ratio:3/4){video{transform:scale(1.35)}}
-  /* soften the frame edge where the video meets the page colour */
-  @media (max-aspect-ratio:16/9){video{-webkit-mask-image:linear-gradient(to bottom,transparent calc(50% - 28.125vw),#000 calc(50% - 22vw),#000 calc(50% + 22vw),transparent calc(50% + 28.125vw));mask-image:linear-gradient(to bottom,transparent calc(50% - 28.125vw),#000 calc(50% - 22vw),#000 calc(50% + 22vw),transparent calc(50% + 28.125vw))}}
-  @media (min-aspect-ratio:16/9){video{-webkit-mask-image:linear-gradient(to right,transparent calc(50% - 88.9dvh),#000 calc(50% - 78dvh),#000 calc(50% + 78dvh),transparent calc(50% + 88.9dvh));mask-image:linear-gradient(to right,transparent calc(50% - 88.9dvh),#000 calc(50% - 78dvh),#000 calc(50% + 78dvh),transparent calc(50% + 88.9dvh))}}
+  /* One unit (--u) is one unit of the logo drawing, so everything scales with the logo and fills any screen shape. */
+  :root{--ink:#1c232b;--lime:#cefa36;--night:#0a0d11;--w:min(83vw,109.3vh);--u:calc(var(--w)/910);--fg:#1c232b}
+  @supports (height:1dvh){:root{--w:min(83vw,109.3dvh)}}
+  html,body{margin:0;height:100%;background:#f4f6f2}
+  body{overflow:hidden;overscroll-behavior:none}
+  .fill{position:fixed;inset:0;overflow:hidden}
+  #light{background:radial-gradient(ellipse at 52% 46%,#fff 0%,#f4f6f2 100%)}
+  /* the drawing runs x 167-1077, y 248-782; it sits slightly above centre, as in the film */
+  #logo{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--u)*534);margin:calc(var(--u)*-315) 0 0 calc(var(--w)/-2);overflow:visible}
+  /* everything that happens at the cut is measured from the middle of the slash */
+  .cut{position:absolute;left:calc(50% + var(--u)*36.5);top:calc(50% - var(--u)*52);width:0;height:0}
+  .cut *{position:absolute}
+  .tilt{transform:rotate(-59.5deg)}
+  .half{--r:75vmax;left:calc(var(--r)*-1);width:calc(var(--r)*2);height:var(--r);background:var(--night) linear-gradient(rgba(206,250,54,.075) 1px,transparent 1px) 50% 0/var(--g) var(--g);--g:max(26px,calc(var(--u)*49));will-change:transform}
+  .half::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(206,250,54,.075) 1px,transparent 1px) 50% 0/var(--g) var(--g)}
+  #a{top:calc(var(--r)*-1)}#b{top:0;box-shadow:inset 0 1px rgba(206,250,54,.2)}
+  #dust{position:absolute;inset:0}#dust i{position:absolute;width:max(2px,calc(var(--u)*2));aspect-ratio:1;border-radius:1px;background:var(--lime)}#dust i:nth-child(3n){width:max(2px,calc(var(--u)*3))}
+  #laser{left:0;top:-2px;width:0;height:4px;border-radius:2px;background:var(--lime);box-shadow:0 0 18px 4px rgba(206,250,54,.85),0 0 60px 12px rgba(206,250,54,.35)}
+  #spark{left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#f6ffd6;box-shadow:0 0 24px 8px rgba(206,250,54,.9)}
+  #ring{width:calc(var(--u)*966);height:calc(var(--u)*966);left:calc(var(--u)*-483);top:calc(var(--u)*-483);border-radius:50%;border:calc(var(--u)*10) solid var(--lime);box-sizing:border-box}
+  #laser,#spark,#ring,#dust,#flash{will-change:transform,opacity}
+  .cut u{left:0;top:-1.5px;height:max(2px,calc(var(--u)*2.4));border-radius:2px;background:var(--lime);transform-origin:0 50%}
+  #flash{background:#fff}
+  .js .fx{visibility:hidden}.js.run .fx{visibility:visible}
+  html:not(.js) .fx,html:not(.js) .ctl{display:none}
   .ctl{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}
-  .ctl button{font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--fg,#f4f6ff);background:rgba(127,127,127,.16);
-    border:1px solid rgba(127,127,127,.35);border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-    transition:opacity .3s ease,background-color .2s ease}
+  .ctl button{font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--fg);background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.35);border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .ctl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .ctl button[hidden]{display:none}
   @media (hover:hover) and (pointer:fine){.ctl button:hover{background:rgba(127,127,127,.28)}}
-  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
+<script>document.documentElement.className = "js";</script>
 </head>
 <body>
+<main>
 <h1>With Accent</h1>
-<video id="v" src="media/sting.mp4" poster="media/sting-start.jpg" width="1920" height="1080" muted playsinline preload="auto" aria-label="With Accent logo animation"></video>
-<noscript><style>#v,.ctl{display:none}body{background:#fff}</style><img src="media/sting-end.jpg" alt="With Accent" style="width:100%;height:100dvh;object-fit:contain"></noscript>
+<!-- The markup is the finished logo. The script plays the film over it, so the logo is there even without the script. -->
+<div class="fill" id="light" aria-hidden="true">
+  <svg id="logo" viewBox="167 248 910 534">
+    <defs>
+      <clipPath id="in"><use href="#slash"/></clipPath>
+      <linearGradient id="gl"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g id="push" fill="#1c232b">
+      <g id="wl"><path transform="translate(380,328.5) scale(.5) translate(0,533) scale(0.1,-0.1)" d="M9 5328 c-7 -13 -4 -66 4 -75 5 -7 31 -13 57 -13 68 0 189 -25 259 -53 267 -108 429 -295 611 -706 21 -47 61 -135 89 -194 28 -60 51 -110 51 -112 0 -2 23 -51 50 -110 28 -59 50 -108 50 -110 0 -2 20 -46 45 -99 25 -53 65 -139 90 -192 25 -53 45 -98 45 -101 0 -3 24 -57 54 -122 30 -64 123 -267 206 -451 83 -184 171 -378 195 -430 50 -110 135 -297 335 -740 78 -173 166 -367 195 -430 29 -63 71 -155 93 -205 22 -49 81 -182 132 -295 219 -486 265 -589 295 -660 100 -230 100 -230 144 -230 48 0 37 -18 144 225 113 255 358 811 452 1025 40 91 116 264 170 385 53 121 143 326 200 455 234 535 325 740 364 825 24 50 45 101 47 115 5 26 -29 135 -42 135 -9 0 -32 -41 -68 -125 -31 -70 -55 -125 -85 -192 -10 -24 -33 -77 -51 -118 -18 -41 -47 -108 -66 -148 -19 -41 -34 -75 -34 -78 0 -2 -11 -27 -24 -56 -13 -29 -38 -87 -56 -128 -18 -41 -40 -93 -50 -115 -10 -22 -50 -114 -90 -205 -96 -218 -110 -250 -126 -285 -68 -152 -134 -307 -134 -314 0 -26 -60 -71 -93 -71 -52 0 -71 23 -132 165 -31 72 -81 182 -110 245 -30 63 -70 153 -90 200 -20 47 -56 128 -80 180 -56 121 -318 701 -400 885 -34 77 -115 257 -180 400 -65 143 -146 323 -180 400 -35 77 -76 169 -93 205 -62 135 -162 359 -205 460 -25 58 -61 140 -81 183 -85 183 -105 299 -67 382 52 111 204 186 409 202 83 6 83 6 80 47 l-3 41 -1162 3 c-640 1 -1164 1 -1164 0z"/></g>
+      <g id="wm"><path transform="translate(529.5,328.5) scale(.5) translate(0,368) scale(0.1,-0.1)" d="M4 3666 c-3 -8 -4 -27 -2 -43 3 -28 3 -28 93 -35 182 -13 328 -76 457 -197 118 -110 183 -216 330 -541 9 -19 50 -109 91 -200 41 -91 86 -190 100 -220 14 -30 35 -77 47 -105 13 -27 42 -92 66 -143 24 -52 44 -95 44 -97 0 -2 18 -42 40 -89 22 -47 40 -88 40 -91 0 -3 15 -38 34 -77 68 -146 94 -205 129 -283 39 -90 73 -166 123 -273 19 -41 34 -75 34 -78 0 -3 15 -38 77 -174 14 -30 41 -91 60 -135 20 -44 47 -105 60 -135 14 -30 51 -113 83 -185 32 -71 69 -155 83 -185 14 -30 34 -76 46 -102 11 -27 30 -68 41 -93 11 -25 29 -65 40 -90 11 -25 25 -56 30 -70 12 -31 26 -32 36 -2 4 12 20 50 35 85 16 34 29 65 29 67 0 5 33 79 80 180 15 33 37 80 48 105 11 25 29 65 40 90 34 77 153 343 173 387 10 24 19 52 19 63 0 18 -67 175 -155 365 -20 44 -46 102 -57 130 -11 27 -30 73 -44 102 -79 172 -110 243 -132 299 -11 27 -37 85 -57 129 -71 152 -95 206 -95 210 0 4 -19 47 -93 206 -19 42 -50 110 -67 150 -18 41 -44 99 -57 129 -14 30 -42 93 -63 140 -21 47 -49 110 -63 140 -56 122 -89 218 -94 272 -17 184 118 294 390 316 82 7 82 7 82 47 l0 40 -1048 2 c-891 2 -1049 1 -1053 -11z"/></g>
+      <g id="ar"><path transform="translate(687,328.5) scale(.5) translate(0,533) scale(0.1,-0.1)" d="M634 5322 c-6 -4 -34 -61 -61 -127 -47 -113 -125 -292 -358 -820 -160 -364 -215 -493 -215 -504 0 -6 20 -11 45 -11 46 0 46 0 110 136 36 75 65 138 65 141 0 3 23 52 50 108 56 115 93 155 144 155 53 0 74 -31 165 -243 26 -61 153 -346 281 -632 128 -286 261 -585 297 -665 95 -214 161 -363 257 -577 47 -106 86 -194 86 -197 0 -3 20 -47 44 -98 24 -51 58 -126 76 -167 17 -40 46 -105 65 -145 18 -39 74 -163 124 -276 51 -113 96 -214 101 -225 53 -116 83 -185 110 -246 40 -92 86 -195 131 -295 107 -239 114 -327 33 -423 -55 -65 -182 -115 -326 -128 -68 -6 -68 -6 -68 -44 l0 -39 1058 2 1057 3 0 35 c0 34 0 34 -80 46 -304 46 -504 171 -687 429 -47 65 -141 245 -215 410 -17 39 -45 99 -61 135 -16 36 -44 99 -62 140 -18 41 -51 113 -72 160 -22 47 -59 130 -83 185 -23 55 -75 172 -115 260 -39 88 -77 174 -85 190 -34 77 -54 124 -75 170 -13 28 -84 185 -158 350 -333 743 -383 853 -642 1420 -43 94 -121 269 -174 390 -53 121 -117 263 -141 315 -24 52 -66 147 -93 210 -91 209 -203 454 -214 467 -12 14 -293 19 -314 5z"/></g>
+      <g id="sl" fill="#cefa36"><path id="slash" transform="translate(609,427) scale(.5) translate(0,337) scale(0.1,-0.1)" d="M1462 3358 c-5 -7 -13 -24 -17 -38 -4 -14 -18 -47 -30 -75 -36 -80 -60 -135 -95 -215 -33 -76 -57 -131 -91 -206 -10 -22 -27 -63 -37 -90 -11 -27 -33 -78 -50 -114 -16 -36 -44 -99 -62 -140 -17 -41 -47 -106 -65 -145 -18 -38 -38 -86 -46 -105 -12 -33 -24 -62 -79 -185 -82 -183 -159 -361 -178 -410 -11 -27 -40 -93 -64 -145 -24 -52 -55 -120 -68 -150 -13 -30 -35 -82 -51 -115 -46 -102 -75 -167 -109 -245 -18 -41 -41 -95 -52 -120 -11 -25 -27 -61 -35 -80 -9 -19 -26 -57 -38 -85 -13 -27 -31 -68 -40 -90 -10 -22 -30 -68 -46 -103 -16 -35 -29 -65 -29 -67 0 -3 -13 -34 -30 -70 -16 -36 -30 -67 -30 -69 0 -4 -46 -104 -107 -233 -28 -59 -31 -58 248 -55 140 2 257 6 261 10 7 7 178 388 178 397 0 2 17 39 38 82 21 43 49 105 62 138 13 33 37 89 53 125 16 36 74 166 127 290 100 230 135 310 305 695 54 121 132 301 175 400 43 99 100 230 128 290 78 172 147 332 188 430 20 50 50 117 67 150 51 101 147 337 141 346 -9 15 -510 11 -522 -3z"/></g>
+      <g clip-path="url(#in)"><rect id="glint" x="560" y="400" width="60" height="230" fill="url(#gl)" opacity="0"/></g>
+      <g class="l"><path transform="translate(167,665) scale(.5) translate(0,229) scale(0.1,-0.1)" d="M0 2283 c0 -4 4 -20 10 -37 5 -17 18 -60 29 -96 35 -119 83 -274 112 -365 17 -49 43 -137 60 -195 17 -58 39 -130 49 -160 21 -62 87 -278 121 -390 12 -41 39 -129 60 -195 40 -127 58 -187 109 -355 17 -58 35 -116 40 -130 10 -29 60 -195 87 -290 l19 -65 144 0 144 0 28 80 c16 44 39 112 53 150 26 76 156 457 355 1045 229 675 245 720 254 717 5 -2 43 -100 84 -218 63 -182 541 -1596 584 -1729 l15 -45 143 0 144 0 48 160 c27 88 115 367 195 620 79 253 165 525 190 605 24 80 89 282 143 450 54 168 106 332 116 365 9 33 19 66 22 73 3 10 -20 12 -109 10 l-113 -3 -84 -270 c-46 -148 -114 -369 -152 -490 -70 -223 -212 -682 -349 -1128 -21 -71 -42 -131 -45 -134 -16 -16 13 -98 -476 1360 -120 357 -222 653 -227 658 -5 5 -65 8 -133 7 l-123 -3 -128 -375 c-70 -206 -177 -521 -238 -700 -62 -179 -139 -404 -171 -500 -77 -227 -150 -433 -156 -439 -8 -8 -22 13 -32 49 -29 98 -74 246 -102 335 -34 106 -116 376 -156 513 -14 45 -29 92 -34 105 -5 12 -23 68 -39 125 -46 152 -88 292 -132 435 -21 70 -57 187 -80 260 -22 72 -45 147 -50 165 -11 32 -11 32 -120 32 -60 0 -109 -3 -109 -7z"/></g>
+      <g class="l"><path transform="translate(349,665) scale(.5) translate(0,32) scale(0.1,-0.1)" d="M66 288 c-66 -54 -84 -133 -45 -197 89 -147 299 -91 299 79 0 126 -156 199 -254 118z"/><path transform="translate(352,700.5) scale(.5) translate(0,158) scale(0.1,-0.1)" d="M0 790 l0 -791 98 3 97 3 0 785 0 785 -97 3 -98 3 0 -791z"/></g>
+      <g class="l"><path transform="translate(379,677) scale(.5) translate(0,208) scale(0.1,-0.1)" d="M305 2068 c-3 -7 -6 -112 -7 -233 l-3 -220 -148 -3 -148 -3 3 -91 3 -91 87 2 c47 1 114 -1 147 -5 l61 -7 0 -513 c0 -557 3 -590 57 -701 81 -168 323 -241 605 -182 66 14 64 10 60 117 -3 81 -4 84 -25 78 -172 -50 -335 -28 -414 56 -69 73 -67 58 -73 621 -3 280 -1 515 3 522 6 12 52 14 245 14 130 1 243 1 250 1 10 0 12 21 10 88 l-3 87 -250 5 -250 5 -5 230 -5 230 -98 3 c-72 2 -99 -1 -102 -10z"/></g>
+      <g class="l"><path transform="translate(450,660) scale(.5) translate(0,239) scale(0.1,-0.1)" d="M0 1195 l0 -1195 100 0 100 0 0 460 c0 455 3 508 36 608 80 244 317 381 604 350 199 -22 338 -142 397 -345 15 -50 17 -127 21 -566 l3 -508 97 3 97 3 3 480 c4 685 -11 772 -164 935 -122 129 -271 185 -489 185 -249 0 -428 -79 -554 -242 -19 -24 -37 -43 -42 -43 -5 0 -9 232 -9 535 l0 535 -100 0 -100 0 0 -1195z"/></g>
+      <g class="l"><path transform="translate(541.5,665) scale(.5) translate(0,229) scale(0.1,-0.1)" d="M871 2268 c-5 -13 -21 -54 -36 -93 -15 -38 -40 -104 -55 -145 -34 -90 -168 -437 -180 -465 -21 -51 -88 -226 -150 -390 -37 -99 -93 -243 -123 -320 -31 -77 -71 -183 -91 -235 -40 -109 -152 -396 -202 -518 -19 -46 -34 -88 -34 -93 0 -5 96 -9 220 -9 257 0 218 -27 304 210 30 85 66 182 79 215 l23 60 517 3 517 2 15 -32 c16 -37 126 -338 148 -408 l15 -45 226 -3 c141 -1 226 1 226 7 0 6 -4 20 -9 33 -39 98 -239 616 -281 728 -30 79 -101 263 -220 570 -40 102 -85 219 -100 260 -15 41 -53 138 -83 215 -30 77 -71 185 -92 240 -20 55 -45 123 -55 150 -10 28 -21 58 -24 68 -5 16 -27 17 -276 17 -270 0 -270 0 -279 -22z m322 -499 c21 -57 51 -138 67 -179 16 -41 45 -120 65 -175 21 -55 55 -145 77 -200 22 -55 51 -132 64 -171 13 -40 33 -93 44 -119 11 -26 20 -51 20 -56 0 -5 -157 -9 -381 -9 -381 0 -381 0 -376 23 3 12 36 108 74 212 39 105 119 324 179 488 60 163 113 296 119 294 5 -2 27 -50 48 -108z"/></g>
+      <g class="l"><path transform="translate(660,698.5) scale(.5) translate(0,165) scale(0.1,-0.1)" d="M735 1640 c-348 -38 -621 -269 -712 -600 -30 -110 -25 -359 11 -475 83 -273 281 -466 556 -542 104 -29 398 -26 504 5 234 68 418 233 489 439 18 54 21 52 -128 98 -66 20 -139 43 -163 51 -23 8 -45 14 -47 14 -2 0 -21 -32 -41 -70 -133 -254 -467 -298 -676 -89 -92 91 -128 191 -128 354 0 165 38 262 141 360 93 89 149 110 294 110 111 0 125 -2 182 -29 73 -33 157 -117 192 -188 12 -27 26 -50 30 -53 10 -6 332 92 345 105 23 23 -64 184 -148 277 -148 164 -443 262 -701 233z"/></g>
+      <g class="l"><path transform="translate(749.5,698.5) scale(.5) translate(0,166) scale(0.1,-0.1)" d="M727 1649 c-347 -36 -604 -251 -699 -584 -33 -117 -33 -363 0 -480 34 -118 105 -245 185 -331 367 -393 1122 -305 1336 156 42 92 47 116 24 128 -15 8 -326 102 -337 102 -2 0 -11 -17 -19 -37 -114 -282 -493 -341 -703 -112 -131 144 -157 417 -56 602 96 178 313 261 513 197 93 -30 174 -103 220 -196 18 -35 34 -64 37 -64 4 0 273 75 345 96 26 8 21 30 -28 129 -137 276 -460 431 -818 394z"/></g>
+      <g class="l"><path transform="translate(839,698.5) scale(.5) translate(0,166) scale(0.1,-0.1)" d="M730 1649 c-211 -23 -350 -88 -491 -229 -389 -389 -289 -1083 193 -1326 295 -149 722 -108 946 90 90 79 190 221 192 272 0 6 -62 25 -137 43 -76 19 -151 37 -167 42 -42 13 -44 13 -70 -30 -79 -124 -192 -181 -359 -181 -199 0 -353 101 -416 273 -47 128 -102 116 582 119 l602 3 -1 145 c0 163 -10 216 -63 340 -134 311 -445 480 -811 439z m282 -352 c118 -58 201 -168 202 -266 l1 -46 -405 0 c-470 0 -438 -10 -376 119 78 161 214 239 408 232 89 -3 105 -6 170 -39z"/></g>
+      <g class="l"><path transform="translate(935.5,698.5) scale(.5) translate(0,162) scale(0.1,-0.1)" d="M840 1609 c-180 -16 -343 -98 -416 -209 -15 -22 -30 -40 -35 -40 -5 0 -10 48 -11 108 l-3 107 -185 0 -185 0 0 -785 0 -785 190 0 190 0 5 485 c5 479 5 486 28 543 68 167 195 243 391 235 200 -8 312 -105 347 -302 9 -50 13 -201 13 -519 l1 -447 188 2 187 3 3 445 c3 478 -5 647 -40 758 -86 282 -334 430 -668 401z"/></g>
+      <g class="l"><path transform="translate(1023.5,677) scale(.5) translate(0,208) scale(0.1,-0.1)" d="M288 1848 l-3 -233 -140 -5 -140 -5 0 -155 0 -155 140 -5 140 -5 5 -455 c6 -480 6 -483 56 -586 92 -190 352 -280 652 -225 l72 13 0 165 c0 165 0 165 -27 159 -200 -44 -333 11 -362 149 -8 43 -11 164 -9 420 l3 360 198 3 197 2 0 160 0 160 -197 2 -198 3 -3 233 -2 232 -190 0 -190 0 -2 -232z"/></g>
+      <circle id="halo" cx="707" cy="278" r="40" fill="none" stroke="#cefa36" stroke-width="3" opacity="0"/>
+      <path id="trail" fill="none" stroke="#cefa36" stroke-width="7" stroke-linecap="round" d="" opacity=".35"/>
+      <path id="pen" fill="#cefa36" d=""/>
+      <g id="accent" fill="#cefa36"><path transform="translate(681,248) scale(.5) translate(0,119) scale(0.1,-0.1)" d="M499 1173 c-9 -10 -37 -70 -64 -133 -26 -63 -65 -155 -85 -205 -92 -220 -205 -485 -227 -535 -73 -161 -122 -283 -117 -291 8 -14 198 -11 216 4 9 6 58 71 110 142 111 154 186 256 282 385 68 92 111 151 186 255 40 55 150 205 223 303 73 97 88 91 -231 92 -255 0 -280 -1 -293 -17z"/></g>
+    </g>
+  </svg>
+</div>
+<div class="fill fx" id="film" aria-hidden="true">
+  <div class="cut tilt"><div class="half" id="a"></div><div class="half" id="b"></div></div>
+  <div id="dust"><i style="left:33.4%;top:17.2%;opacity:0.83"></i><i style="left:9.8%;top:53.4%;opacity:0.68"></i><i style="left:8.5%;top:50.7%;opacity:0.52"></i><i style="left:43.8%;top:9.6%;opacity:0.55"></i><i style="left:42.9%;top:80.7%;opacity:0.56"></i><i style="left:24.0%;top:62.0%;opacity:0.97"></i><i style="left:57.2%;top:40.3%;opacity:0.99"></i><i style="left:7.4%;top:83.7%;opacity:0.64"></i><i style="left:16.6%;top:14.1%;opacity:0.65"></i><i style="left:79.7%;top:20.0%;opacity:0.79"></i><i style="left:63.1%;top:38.0%;opacity:0.77"></i><i style="left:8.9%;top:8.6%;opacity:0.60"></i><i style="left:67.0%;top:43.2%;opacity:0.66"></i><i style="left:58.0%;top:45.6%;opacity:0.65"></i><i style="left:77.7%;top:68.7%;opacity:0.62"></i><i style="left:57.0%;top:52.4%;opacity:0.94"></i><i style="left:71.6%;top:30.1%;opacity:0.99"></i><i style="left:14.1%;top:42.3%;opacity:0.88"></i><i style="left:17.3%;top:49.0%;opacity:0.52"></i><i style="left:65.8%;top:74.9%;opacity:0.79"></i><i style="left:85.3%;top:32.5%;opacity:0.85"></i><i style="left:58.9%;top:57.5%;opacity:0.73"></i><i style="left:82.0%;top:91.8%;opacity:0.74"></i><i style="left:65.4%;top:8.7%;opacity:0.85"></i><i style="left:63.8%;top:96.4%;opacity:0.91"></i><i style="left:29.8%;top:39.3%;opacity:0.83"></i><i style="left:5.1%;top:46.4%;opacity:0.58"></i><i style="left:14.0%;top:8.5%;opacity:0.88"></i><i style="left:15.2%;top:26.3%;opacity:0.70"></i><i style="left:84.9%;top:10.6%;opacity:0.72"></i><i style="left:54.6%;top:86.0%;opacity:0.91"></i><i style="left:84.2%;top:29.2%;opacity:0.71"></i><i style="left:36.7%;top:86.1%;opacity:0.98"></i><i style="left:17.2%;top:19.6%;opacity:0.62"></i><i style="left:24.9%;top:48.6%;opacity:0.79"></i><i style="left:27.7%;top:3.4%;opacity:0.71"></i><i style="left:37.7%;top:56.2%;opacity:0.98"></i><i style="left:67.9%;top:51.5%;opacity:0.81"></i></div>
+  <div class="cut tilt"><div id="laser"></div><div id="spark"></div></div>
+  <div class="cut" id="burst"><div id="ring"></div></div>
+  <div class="fill" id="flash"></div>
+</div>
 <div class="ctl">
   <button id="replay" type="button" hidden>Replay</button>
   <button id="sound" type="button">Sound on</button>
 </div>
+</main>
 <script>
 (function () {
-  // the original WithAccent sting, tagline-free version (Stef, 16 Dec 2026); src and poster are in the HTML so they load first
-  var v = document.getElementById("v"), sound = document.getElementById("sound"), replay = document.getElementById("replay");
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) v.poster = "media/sting-end.jpg";
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); }, root = document.documentElement;
+  var HIT = 1.2, WRITE = 2.0, WROTE = 2.8, LEAP = 2.95, LAND = 3.4, END = 5; // seconds
+  var LIME = [206, 250, 54], INK = [28, 35, 43];
 
-  // page background follows the video's edge colour, so the letterbox bands vanish on any screen shape
-  var c = document.createElement("canvas"); c.width = 8; c.height = 8;
-  var g = c.getContext("2d", { willReadFrequently: true });
-  function paint(r, gr, b) {
-    var col = "rgb(" + r + "," + gr + "," + b + ")";
-    document.documentElement.style.setProperty("--bg", col);
-    document.documentElement.style.setProperty("--fg", r + gr + b > 380 ? "#0a0f14" : "#f4f6ff");
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = col;
-  }
-  function sample() {
-    if (reduce && !v.played.length) return; // still showing the poster
-    try {
-      g.drawImage(v, 0, 0, 96, 54, 0, 0, 8, 8); // top-left edge strip of the 1920x1080 frame
-      var d = g.getImageData(0, 0, 1, 1).data;
-      paint(d[0], d[1], d[2]);
-    } catch (e) {}
-  }
-  function loop() {
-    sample();
-    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop);
-    else if (!v.paused && !v.ended) requestAnimationFrame(loop);
-  }
-  v.addEventListener("loadeddata", sample);
-  if (v.readyState >= 2) sample();
-  v.addEventListener("play", function () { replay.hidden = true; loop(); });
-  v.addEventListener("ended", function () { sample(); replay.hidden = false; });
+  // ---- easing, same curves as the original film
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var span = function (t, a, d) { return clamp((t - a) / d); };
+  var mix = function (a, b, k) { return a + (b - a) * k; };
+  var out = function (n) { return function (x) { return 1 - Math.pow(1 - x, n); }; };
+  var expo = function (x) { return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+  var out3 = out(3), out5 = out(5);
+  var inOut = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2; };
+  var back = function (x) { var c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 
-  if (reduce) {
-    // no autoplay: the poster is the final logo, the visitor can still play it
-    paint(243, 246, 242);
-    replay.textContent = "Play"; replay.hidden = false;
-  } else {
-    var p = v.play(); if (p && p.catch) p.catch(function () { replay.textContent = "Play"; replay.hidden = false; });
-  }
-  replay.addEventListener("click", function () { replay.textContent = "Replay"; v.currentTime = 0; v.play(); });
-  sound.addEventListener("click", function () {
-    v.muted = !v.muted;
-    sound.textContent = v.muted ? "Sound on" : "Sound off";
-    if (!v.muted && v.ended) { v.currentTime = 0; v.play(); } // turning sound on after the end replays it with sound
+  // ---- pieces
+  var u = 1, reach = 1000;
+  var letters = [].map.call(document.querySelectorAll(".l"), function (el, i) {
+    // each letter appears as the pen passes its left edge
+    var y = clamp(([167.0, 349.0, 379.0, 450.0, 541.5, 660.0, 749.5, 839.0, 935.5, 1023.5][i] - 160) / 925);
+    return { el: el, t: WRITE + (WROTE - WRITE) * Math.acos(1 - 2 * y) / Math.PI };
   });
+  var strokes = [["wl", -70, -120, .12], ["wm", 40, -110, .2], ["ar", 70, 120, .28]].map(function (s) { return { el: $(s[0]), x: s[1], y: s[2], t: HIT + s[3] }; });
+  var shards = [[-187,-538,0.85],[419,-30,0.78],[237,109,0.74],[-70,-477,0.78],[88,209,0.52],[165,298,0.77],[288,298,0.8],[-410,-152,0.92],[-294,-53,0.63],[532,189,0.67],[599,-10,0.52],[-412,-165,0.59],[-332,88,0.93],[243,12,0.53],[178,217,0.73],[-172,-181,0.69],[615,56,0.86],[370,-8,0.88]].map(function (s, i) {
+    var el = document.createElement("u"); $("burst").appendChild(el);
+    return { el: el, x: s[0], y: s[1], d: s[2], a: Math.atan2(s[1], s[0]), w: [8, 12, 20, 31][i % 4] };
+  });
+  var pen = $("pen"), trail = $("trail"), halo = $("halo"), accent = $("accent"), glint = $("glint"), slash = $("sl"), push = $("push");
+  var a = $("a"), b = $("b"), dust = $("dust"), laser = $("laser"), spark = $("spark"), ring = $("ring"), flash = $("flash");
+  // the pen is a thin bar; the accent is a slanted one. Same four corners, so one becomes the other.
+  var ACCENT = [[706, 248.5], [734.5, 248.5], [692.5, 307], [681, 307]], MID = [703.5, 277.75];
+
+  var attr = function (el, t, o) { if (t !== null) el.setAttribute("transform", t); el.setAttribute("opacity", o); };
+  var css = function (el, t, o) { el.style.transform = t; el.style.opacity = o; };
+  var about = function (x, y, s) { return "translate(" + x + " " + y + ") scale(" + s + ") translate(" + -x + " " + -y + ")"; };
+  function penAt(c, w, h, k) {
+    var q = [[-w, -h], [w, -h], [w, h], [-w, h]], d = "";
+    for (var i = 0; i < 4; i++) d += (i ? "L" : "M") + (c[0] + mix(q[i][0], ACCENT[i][0] - MID[0], k)).toFixed(2) + " " + (c[1] + mix(q[i][1], ACCENT[i][1] - MID[1], k)).toFixed(2);
+    return d + "Z";
+  }
+
+  // the leap: a curve from the end of the name, up and over to the accent's place
+  var arc = function (t) { var f = span(t, LEAP, LAND - LEAP); return f * f * (3 - 2 * f); };
+  function hop(from, f) { var g = 1 - f; return [0, 1].map(function (n) { return g * g * from[n] + 2 * g * f * [960, 40][n] + f * f * MID[n]; }); }
+
+  // ---- the whole film is one function of time, so it can be stopped, replayed or matched to the sound
+  function draw(t) {
+    var k, lit = t >= HIT;
+    // 1. dark field: dust drifts, a spark flickers at the cut point
+    css(dust, "translateY(" + -40 * u * span(t, 0, HIT) + "px)", 1 - out3(span(t, HIT, .3)));
+    k = expo(span(t, .12, .12));
+    var flick = t > .24 && t < .4 ? 1 - .65 * Math.abs(Math.sin((t - .24) / .08 * Math.PI)) : 1;
+    var fade = 1 - out3(span(t, HIT + .02, .18));
+    css(spark, "scale(" + mix(.2, 1, k) + ")", k * flick * fade);
+    // 2. the spark stretches into a beam along the slash
+    k = reach * 1.7 * Math.pow(span(t, .36, HIT - .36), 4);
+    laser.style.width = k + "px"; laser.style.left = -k / 2 + "px";
+    css(laser, "scaleY(" + mix(.6, 3.2, Math.pow(span(t, HIT - .08, .08), 3)) + ")", fade * span(t, .36, .1));
+    // 3. the cut: flash, the dark field splits open, a ring and shards
+    css(flash, "none", t < HIT ? span(t, HIT - .02, .02) : 1 - out3(span(t, HIT + .02, .18)));
+    k = out5(span(t, HIT, .85)) * reach;
+    a.style.transform = "translateY(" + -k + "px)"; b.style.transform = "translateY(" + k + "px)";
+    k = expo(span(t, HIT, .85));
+    css(ring, "scale(" + mix(.036, 1, k) + ")", lit ? 1 - k : 0);
+    shards.forEach(function (s) {
+      var k = expo(span(t, HIT, s.d));
+      css(s.el, "translate(" + s.x * u * k + "px," + s.y * u * k + "px) rotate(" + s.a + "rad)", lit ? 1 - k : 0);
+    });
+    k = expo(span(t, HIT, .45));
+    attr(slash, about(658.5, 511, mix(1.35, 1, k)), lit ? k : 0);
+    // 4. the strokes slam in lime, then turn to ink
+    strokes.forEach(function (s) {
+      var k = expo(span(t, s.t, .7)), n = inOut(span(t, s.t + .06, .3));
+      attr(s.el, "translate(" + s.x * (1 - k) + " " + s.y * (1 - k) + ")", k);
+      s.el.setAttribute("fill", "rgb(" + LIME.map(function (c, i) { return Math.round(mix(c, INK[i], n)); }) + ")");
+    });
+    // 5. a lime pen writes the name
+    letters.forEach(function (l) { var k = expo(span(t, l.t, .45)); attr(l.el, "translate(0 " + 26 * (1 - k) + ")", k); });
+    // 6. the pen gathers itself, leaps, and lands as the accent
+    var down = t >= LAND, x = 162.5 + 937 * (1 - Math.cos(Math.PI * span(t, WRITE, WROTE - WRITE))) / 2;
+    if (t < WRITE - .08 || down) { pen.setAttribute("d", ""); trail.setAttribute("d", ""); }
+    else {
+      var dip = inOut(span(t, WROTE + .02, LEAP - WROTE - .02)), from = [x, 719 + 22 * dip], f = arc(t);
+      pen.setAttribute("d", penAt(hop(from, f), mix(3, 6, dip), mix(67, 42, dip), inOut(f)));
+      pen.setAttribute("opacity", span(t, WRITE - .08, .08));
+      for (var d = "", i = 0, tail = arc(t - .13); i < 9 && f > 0; i++) d += (i ? "L" : "M") + hop(from, mix(tail, f, i / 8)).map(function (n) { return n.toFixed(1); });
+      trail.setAttribute("d", d);
+    }
+    attr(accent, about(690, 307, mix(1.28, 1, back(span(t, LAND, .5)))), down ? 1 : 0);
+    k = expo(span(t, LAND, .8));
+    halo.setAttribute("r", mix(30, 105, k)); halo.setAttribute("opacity", down ? (1 - k) * .9 : 0);
+    // 7. a glint answers from the slash, and everything settles
+    k = inOut(span(t, LAND + .08, .7));
+    attr(glint, "translate(" + mix(-60, 160, k) + " " + mix(120, -120, k) + ")", k > 0 && k < 1 ? 1 : 0);
+    push.setAttribute("transform", about(622, 562, mix(1.035, 1, out3(span(t, HIT, END - HIT)))));
+    dress(t >= HIT + .02);
+  }
+  // buttons and the browser's own bars follow the scene from night to day
+  var day = null, theme = document.querySelector('meta[name="theme-color"]');
+  function dress(d) {
+    if (d === day) return; day = d;
+    root.style.setProperty("--fg", d ? "#1c232b" : "#f4f6ff");
+    root.style.background = document.body.style.background = d ? "#f4f6f2" : "#0a0d11";
+    if (theme) theme.content = d ? "#f4f6f2" : "#0a0d11";
+  }
+  function size() {
+    u = $("light").clientWidth ? $("logo").clientWidth / 910 : 1;
+    reach = Math.hypot(innerWidth, innerHeight) * .8;
+    shards.forEach(function (s) { s.el.style.width = Math.max(6, s.w * u) + "px"; });
+  }
+
+  // ---- playing
+  var tune = new Audio("media/sting.mp3"), sound = $("sound"), replay = $("replay"), loud = false, now = 0, raf = 0, base = null;
+  tune.preload = "none";
+  function frame(ms) {
+    if (base === null) base = ms - now * 1000;
+    now = (ms - base) / 1000;
+    if (loud && !tune.paused && tune.currentTime > 0 && Math.abs(tune.currentTime - now) > .06) { base += (now - tune.currentTime) * 1000; now = tune.currentTime; }
+    draw(Math.min(now, END));
+    if (now < END) raf = requestAnimationFrame(frame);
+    else { root.classList.remove("run"); replay.textContent = "Replay"; replay.hidden = false; }
+  }
+  function play() {
+    cancelAnimationFrame(raf); replay.hidden = true; now = 0; base = null; size(); draw(0); root.classList.add("run");
+    var go = function () { cancelAnimationFrame(raf); base = null; raf = requestAnimationFrame(frame); };
+    if (!loud) return go();
+    tune.currentTime = 0; tune.play().then(go, go);
+  }
+  replay.addEventListener("click", play);
+  sound.addEventListener("click", function () {
+    loud = !loud; sound.textContent = loud ? "Sound off" : "Sound on";
+    if (!loud) return tune.pause();
+    if (!root.classList.contains("run")) return play();   // after the end, sound on replays it
+    tune.currentTime = Math.min(now, END - .1);
+    tune.play().catch(function () {});
+  });
+  addEventListener("resize", function () { size(); if (root.classList.contains("run")) draw(Math.min(now, END)); });
+
+  size();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dress(true); replay.textContent = "Play"; replay.hidden = false; }
+  else play();
+  addEventListener("load", function () { tune.preload = "auto"; });
+  window.withAccent = { seek: function (t) { cancelAnimationFrame(raf); size(); root.classList.toggle("run", t < END); draw(t); }, length: END }; // for stills
 })();
 </script>
 </body>
