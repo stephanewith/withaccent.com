@@ -3,8 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>With Accent</title>
+<title>With Accent | Agentic AI, put to work</title>
 <meta name="description" content="With Accent: Agentic AI, put to work.">
+<link rel="canonical" href="https://withaccent.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="With Accent">
+<meta property="og:title" content="With Accent">
+<meta property="og:description" content="Agentic AI, put to work.">
+<meta property="og:url" content="https://withaccent.com/">
+<meta property="og:image" content="https://withaccent.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="With Accent logo">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://withaccent.com/#org","name":"With Accent","alternateName":"WithAccent","url":"https://withaccent.com/","logo":"https://withaccent.com/apple-touch-icon.png","slogan":"Agentic AI, put to work"},
+ {"@type":"WebSite","name":"With Accent","url":"https://withaccent.com/","publisher":{"@id":"https://withaccent.com/#org"}}]}
+</script>
+<link rel="preload" as="image" href="media/sting-start.jpg" media="(prefers-reduced-motion: no-preference)">
 <meta name="theme-color" content="#070d0d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -22,7 +40,7 @@
   @media (min-aspect-ratio:16/9){video{-webkit-mask-image:linear-gradient(to right,transparent calc(50% - 88.9dvh),#000 calc(50% - 78dvh),#000 calc(50% + 78dvh),transparent calc(50% + 88.9dvh));mask-image:linear-gradient(to right,transparent calc(50% - 88.9dvh),#000 calc(50% - 78dvh),#000 calc(50% + 78dvh),transparent calc(50% + 88.9dvh))}}
   .ctl{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}
   .ctl button{font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--fg,#f4f6ff);background:rgba(127,127,127,.16);
-    border:1px solid rgba(127,127,127,.35);border-radius:999px;padding:9px 13px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(127,127,127,.35);border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
     transition:opacity .3s ease,background-color .2s ease}
   .ctl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .ctl button[hidden]{display:none}
@@ -32,29 +50,34 @@
 </head>
 <body>
 <h1>With Accent</h1>
-<video id="v" muted playsinline preload="auto" aria-label="With Accent logo animation"></video>
+<video id="v" src="media/sting.mp4" poster="media/sting-start.jpg" width="1920" height="1080" muted playsinline preload="auto" aria-label="With Accent logo animation"></video>
+<noscript><style>#v,.ctl{display:none}body{background:#fff}</style><img src="media/sting-end.jpg" alt="With Accent" style="width:100%;height:100dvh;object-fit:contain"></noscript>
 <div class="ctl">
   <button id="replay" type="button" hidden>Replay</button>
-  <button id="sound" type="button" aria-pressed="false">Sound on</button>
+  <button id="sound" type="button">Sound on</button>
 </div>
 <script>
 (function () {
-  var name = "sting"; // the original WithAccent sting, tagline-free version (Stef, 16 Dec 2026)
+  // the original WithAccent sting, tagline-free version (Stef, 16 Dec 2026); src and poster are in the HTML so they load first
   var v = document.getElementById("v"), sound = document.getElementById("sound"), replay = document.getElementById("replay");
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  v.src = "media/" + name + ".mp4";
-  v.poster = "media/" + name + (reduce ? "-end.jpg" : "-start.jpg");
+  if (reduce) v.poster = "media/sting-end.jpg";
 
   // page background follows the video's edge colour, so the letterbox bands vanish on any screen shape
   var c = document.createElement("canvas"); c.width = 8; c.height = 8;
   var g = c.getContext("2d", { willReadFrequently: true });
+  function paint(r, gr, b) {
+    var col = "rgb(" + r + "," + gr + "," + b + ")";
+    document.documentElement.style.setProperty("--bg", col);
+    document.documentElement.style.setProperty("--fg", r + gr + b > 380 ? "#0a0f14" : "#f4f6ff");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = col;
+  }
   function sample() {
+    if (reduce && !v.played.length) return; // still showing the poster
     try {
       g.drawImage(v, 0, 0, 96, 54, 0, 0, 8, 8); // top-left edge strip of the 1920x1080 frame
-      var d = g.getImageData(0, 0, 1, 1).data, col = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
-      document.documentElement.style.setProperty("--bg", col);
-      document.documentElement.style.setProperty("--fg", d[0] + d[1] + d[2] > 380 ? "#0a0f14" : "#f4f6ff");
-      var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = col;
+      var d = g.getImageData(0, 0, 1, 1).data;
+      paint(d[0], d[1], d[2]);
     } catch (e) {}
   }
   function loop() {
@@ -63,12 +86,13 @@
     else if (!v.paused && !v.ended) requestAnimationFrame(loop);
   }
   v.addEventListener("loadeddata", sample);
+  if (v.readyState >= 2) sample();
   v.addEventListener("play", function () { replay.hidden = true; loop(); });
   v.addEventListener("ended", function () { sample(); replay.hidden = false; });
 
   if (reduce) {
-    // no autoplay: show the final logo, the visitor can still play it
-    v.addEventListener("loadedmetadata", function () { v.currentTime = Math.max(0, v.duration - 0.05); }, { once: true });
+    // no autoplay: the poster is the final logo, the visitor can still play it
+    paint(243, 246, 242);
     replay.textContent = "Play"; replay.hidden = false;
   } else {
     var p = v.play(); if (p && p.catch) p.catch(function () { replay.textContent = "Play"; replay.hidden = false; });
@@ -76,7 +100,6 @@
   replay.addEventListener("click", function () { replay.textContent = "Replay"; v.currentTime = 0; v.play(); });
   sound.addEventListener("click", function () {
     v.muted = !v.muted;
-    sound.setAttribute("aria-pressed", String(!v.muted));
     sound.textContent = v.muted ? "Sound on" : "Sound off";
     if (!v.muted && v.ended) { v.currentTime = 0; v.play(); } // turning sound on after the end replays it with sound
   });

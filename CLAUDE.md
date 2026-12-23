@@ -7,3 +7,5 @@
 - Hosting: GitHub Pages, repo stephanewith/withaccent.com (public), custom domain via CNAME file. DNS at HostPapa (same account as stephanewith.com): apex A records to GitHub Pages, www CNAME to stephanewith.github.io. Change only the website records; never touch MX.
 - The old HostPapa placeholder site can be dropped without a backup (Stef, 16 Dec 2026).
 - Tone: minimal. Companion line if text is ever added: "Agentic AI, put to work".
+- Share preview: og-image.png (1200x630) is a crop of media/sting-end.jpg. Regenerate it if the sting changes.
+- _config.yml keeps this file off the live site; it was public at /CLAUDE.html until Dec 2026.

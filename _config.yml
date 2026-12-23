@@ -1,0 +1,3 @@
+# GitHub Pages: CLAUDE.md is a working note, not a page (it was live at /CLAUDE.html)
+exclude:
+  - CLAUDE.md
