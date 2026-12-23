@@ -53,7 +53,7 @@
   .js .fx{visibility:hidden}.js.run .fx{visibility:visible}
   html:not(.js) .fx,html:not(.js) .ctl{display:none}
   .ctl{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px}
-  .ctl button{font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--fg);background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.35);border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ctl button{font:500 12px/1 ui-monospace,'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--fg);background:rgba(127,127,127,.16);border:1px solid rgba(127,127,127,.35);border-radius:999px;min-height:44px;padding:9px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .ctl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .ctl button[hidden]{display:none}
   @media (hover:hover) and (pointer:fine){.ctl button:hover{background:rgba(127,127,127,.28)}}
@@ -219,38 +219,65 @@
     shards.forEach(function (s) { s.el.style.width = Math.max(6, s.w * u) + "px"; });
   }
 
-  // ---- playing
-  var tune = new Audio("media/sting.mp3"), sound = $("sound"), replay = $("replay"), loud = false, now = 0, raf = 0, base = null;
-  tune.preload = "none";
+  // ---- playing. The picture runs on its own clock and never waits for the sound; the sound joins wherever the picture is.
+  var sound = $("sound"), replay = $("replay"), loud = false, now = 0, raf = 0, base = null;
+  var Ctx = window.AudioContext || window.webkitAudioContext, Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  var ctx = null, clip = null, voice = null, asked = false;
+
+  function fetchClip() {
+    if (asked || !Ctx || !Off || !window.fetch) return; asked = true;
+    fetch("media/sting.mp3").then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); }).then(function (raw) {
+      new Off(2, 44100, 44100).decodeAudioData(raw, function (c) { clip = c; join(); }, function () {});
+    }).catch(function () { asked = false; });
+  }
+  function hush() {
+    if (!voice) return;
+    voice.gain.gain.setTargetAtTime(0, ctx.currentTime, .015); // a short fade, so it doesn't click
+    voice.src.stop(ctx.currentTime + .12); voice = null;
+  }
+  function join() {
+    hush();
+    if (!loud || !clip || !ctx || ctx.state !== "running" || base === null || !root.classList.contains("run")) return;
+    var t = Math.max(0, (performance.now() - base) / 1000);
+    if (t >= Math.min(END, clip.duration)) return;
+    voice = { src: ctx.createBufferSource(), gain: ctx.createGain() };
+    voice.src.buffer = clip; voice.src.connect(voice.gain); voice.gain.connect(ctx.destination);
+    if (t > .05) { voice.gain.gain.setValueAtTime(0, ctx.currentTime); voice.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + .03); }
+    voice.src.start(0, t);
+  }
+  function wake() { // browsers only allow sound from a tap
+    if (!Ctx) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} // iPhone: play even with the silent switch on
+    if (!ctx) { ctx = new Ctx(); ctx.onstatechange = function () { if (ctx.state === "running") join(); }; }
+    if (ctx.state !== "running") { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+    fetchClip();
+  }
+
   function frame(ms) {
-    if (base === null) base = ms - now * 1000;
-    now = (ms - base) / 1000;
-    if (loud && !tune.paused && tune.currentTime > 0 && Math.abs(tune.currentTime - now) > .06) { base += (now - tune.currentTime) * 1000; now = tune.currentTime; }
+    if (base === null) { base = Math.min(ms, performance.now()); join(); }
+    now = Math.max(0, (ms - base) / 1000);
     draw(Math.min(now, END));
     if (now < END) raf = requestAnimationFrame(frame);
     else { root.classList.remove("run"); replay.textContent = "Replay"; replay.hidden = false; }
   }
   function play() {
-    cancelAnimationFrame(raf); replay.hidden = true; now = 0; base = null; size(); draw(0); root.classList.add("run");
-    var go = function () { cancelAnimationFrame(raf); base = null; raf = requestAnimationFrame(frame); };
-    if (!loud) return go();
-    tune.currentTime = 0; tune.play().then(go, go);
+    cancelAnimationFrame(raf); hush(); replay.hidden = true; now = 0; base = null;
+    size(); draw(0); root.classList.add("run"); raf = requestAnimationFrame(frame);
   }
-  replay.addEventListener("click", play);
+  replay.addEventListener("click", function () { if (loud) wake(); play(); });
   sound.addEventListener("click", function () {
     loud = !loud; sound.textContent = loud ? "Sound off" : "Sound on";
-    if (!loud) return tune.pause();
-    if (!root.classList.contains("run")) return play();   // after the end, sound on replays it
-    tune.currentTime = Math.min(now, END - .1);
-    tune.play().catch(function () {});
+    if (!loud) return hush();
+    wake();
+    if (root.classList.contains("run")) join(); else play(); // after the end, sound on replays it
   });
   addEventListener("resize", function () { size(); if (root.classList.contains("run")) draw(Math.min(now, END)); });
 
   size();
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dress(true); replay.textContent = "Play"; replay.hidden = false; }
   else play();
-  addEventListener("load", function () { tune.preload = "auto"; });
-  window.withAccent = { seek: function (t) { cancelAnimationFrame(raf); size(); root.classList.toggle("run", t < END); draw(t); }, length: END }; // for stills
+  if (document.readyState === "complete") fetchClip(); else addEventListener("load", fetchClip);
+  window.withAccent = { seek: function (t) { cancelAnimationFrame(raf); size(); root.classList.toggle("run", t < END); draw(t); }, time: function () { return now; }, length: END }; // for stills and tests
 })();
 </script>
 </body>
